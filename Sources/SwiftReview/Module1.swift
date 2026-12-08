@@ -7,6 +7,9 @@
 
 
 func runModule1() {
+    print(task4(opt: Optional(Int.max)))
+    
+    
     // Rep 1 of 5, Predicting Crash or No Crash
     let names: [String] = ["Ana", "Ben"]
     let first = names.first
@@ -16,6 +19,99 @@ func runModule1() {
     var stack: [Int] = []
     let top = stack.popLast()
     //print(top! + 1)
+    
+    // Other 3 reps didnt need to be displayed on here but they were rather easy, nil handling in its own way along with type handling
+    
+    // Chain Readings
+    // Rep 1 of 5
+    /*
+     let a = Node(value: 1); let b = Node(value: 2); a.next = b; let result = a.next?.value
+     // The type of result is Optional
+     */
+    
+    // Rep 2 of 5
+    // let a = Node(value: 1); let result = a.next?.next?.value
+    // It doesn't crash. This is the mix-up to untangle: ? and ! do opposite things when they meet nil.
+    // A ? in a chain means "if this is nil, stop here and make the whole chain nil", so nothing can crash from it.
+    // Only ! means "I promise this isn't nil", and that's the one that crashes.
+    // Here a.next is nil, so the chain stops at the first ?, and result is an Int? holding nil. print(result) shows nil.
+    
+    // Rep 3 of 5
+    /*
+     let a = Node(value: 1)
+     let b = Node(value: 2)
+     a.next = b
+     let result = a.next?.next?.value ?? -1
+     // nil coalescing provides a fallback value if the value were to be nil without it so its -1, from Int? to Int with the -1
+     */
+    
+    // Rep 4 of 5
+    /*
+     let count: Int? = 5
+     if let n = count { print(n + 1) }
+     print(count)
+     The value of count would be Optional(5) since the local variable of n only exists within the branch and does not alter the original var it "points" to
+     */
+    
+    // Rep 5 of 5
+    /*
+     let text = "12a"
+     let number =  Int(text)
+     print(number ?? 0)
+     print(number)
+     First line prints 0 since there was a letter in the string thus unable to correctly convert to an Int therefore the 2nd print prints nil
+     The reason is that Int(text) is an initializer that can fail, so it returns an Int? and gives nil when the text isn't a whole number.
+     That's why this conversion returns a box while your earlier Double(price) returned a plain Double. Turning an Int into a Double can't fail, but turning text into an Int can.
+     */
+    
+    
+    // Try Section
+    // Task 1: write a function that takes an Int?, if the box holds the value, return that value plus one
+    // If the box is empty, it returns 0
+    // Add a call line that tests it with a value and with nil, paste what you wrote and explain each line in your own words
+    func task1(opt: Int?) -> Int {
+        if let pres = opt {
+            return pres + 1
+        }
+        return 0
+        // this was the approach that came into mind, i was about to write an else branch then
+        // I was like oh whats the need it wont even process the if body if its nil so thats how I handled this optional
+    }
+    // Task 2: Write the same function again, named task2, using guard let in place of if let. Explain each line in own words
+    func task2(opt: Int?) -> Int {
+        guard let pres = opt else { return 0 }
+        return pres + 1
+        // since guard let gives the variable to the whole scope of its current scope which is top of the method work can be done with it once it is guaranteed to not be nil
+        // does not alter the var opt
+    }
+    // Task 3: Write the same function with a body that is a single return line using ?? with no if and no guard, explain in own words
+    func task3(opt: Int?) -> Int {
+        // return opt + 1 ?? 0
+        return (opt ?? -1) + 1
+        // An expression with ?? produces a plain Int in both cases, with the box already opened and you can do arithmetic on a plain Int
+        // So the ?? can come first and the + 1 after it
+        // What fallback value must the ?? supply so that the empty box case ends at 0 once the 1 has been added
+    }
+    // Task 4: same as task3 but returns the value times 2 or 10 if the box is empty
+    // THe body is again a single return line using ??
+    // Explain in own words
+    func task4(opt: Int?) -> Int {
+        return (opt ?? 5) * 2
+        // if the opt var is nill it falls back to a value of 5 then gets multiplied by 2 to return the intended value for a nil input
+        // otherwise it returns opt * 2
+    }
+    
+    // Last Part of Module 1 -- Explain
+    // In your own words, with no code: why is a node's next an optional, and what does each of !, ?, ??, if let and guard let do when the value is nil?
+        // The next property of a Node instance is optional because a Node instane is not obligated to have to point to another node,
+            // due to this, this field can be nil or have a value which would be shown as Optional(value)
+        // ! force unwraps, needs to be used in a safe manner such as whenever something is guaranteed ot exist
+            // Crashes whenever its own value is nil, whatever code follows it
+        // ? is used to access a field of an optional field such as value?.data in the node class
+            // The whole chain becomes nil and the program keeps running which is why the result is an optional
+        // ?? nil coalescing, provides a fallback value if the value is nil
+        // if let declares a var that is local to its scope only, does not alter the orginal var that it has a copy of the value of, if nil, it skips the body
+        // guarantees the program does not continue after the guard if it doesnt suffice the condition although the var is able to be used throughout its scope
 }
 
 
@@ -60,4 +156,6 @@ func runModule1() {
     // Dictionary lookups, array.first, popLast(), Int("42") (which gives nil for text that is not a number), a list node's next and a tree node's children
 // The traps are force-unwrapping a nil, forgetting that hcaining returns an Optional and expecting an if let binding to change the original.
 
-
+// Int8 is a small integer type that holds whole numbers between from -128 to 127
+// Three operators wrap on purpose: &+, &- and &*
+    // 
