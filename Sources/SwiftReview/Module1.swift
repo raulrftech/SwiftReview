@@ -158,4 +158,23 @@ func runModule1() {
 
 // Int8 is a small integer type that holds whole numbers between from -128 to 127
 // Three operators wrap on purpose: &+, &- and &*
-    // 
+    // They are the ampersand versions of addition, subtraction and multiplication
+// In Int9, 100 &+ 100 gives -56 instead of stopping the program
+// Singed Sizes:
+    // Int8, Int16, Int32 and Int64 hold negative and positive numbers. Int8 ranges from -128 to 127
+// Unsigned Sizes:
+    // UInt8, UInt16, UInt32 and UInt64 hold zero and up only. UInt ranges from 0 to 255
+// Int
+    // this is the size of the machine's native word, 64 bits on your Mac. Its also what a bare integer literal becomes, so use plain Int unless something specifically needs another size
+// Converting between sizes
+    // like Int to Double, it's explicit, as in Int8(someInt)
+    // If the value does not fit, the conversion crashes. Nothing is cut off or wrapped
+// Check Question
+/*
+    let counts: [UInt8] = [5]
+    let result = counts[0] - 6
+ print(result
+ */
+// It crashes since UInt cannot go below 0 so 5 minus 6 stops the pgroam with an arithmetic overflow
+// There isnt any type error, the 6 isnt an Int yet because a bare integer literal has no type of its own until the code around it decides
+// The default to Int applies whenever nothing else contrains it
