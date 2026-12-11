@@ -6,6 +6,9 @@
 //
 
 func runModule2() {
+    print(countdown(from: 5))
+    var testBonus: Double = 65.33
+    print("Method Call: \(addBonus(&testBonus, by: 24.00))\nTestBonus: \(testBonus)")
     // Control Flow and Functions
     // Function Labels
         // A parameter can have an outside label for the caller and a separate inside name for the body
@@ -130,7 +133,7 @@ func letterGrade(_ score: Int) {
      Scores outside 0 to 100 give "invalid".
      Otherwise 90 and up is "A", then "B" for 80 up to 90, "C" for 70 up to 80, "D" for 60 up to 70, and "F" below 60.
      */
-    guard score > 0 && score <= 100 else { print("Invalid") }
+    guard score >= 0 && score <= 100 else { print("Invalid"); return }
     switch score {
     case 90...:
         print("A")
@@ -145,20 +148,28 @@ func letterGrade(_ score: Int) {
     }
 }
 
-func countdown(from start: Int, by step: Int = 1) {
+func countdown(from start: Int, by step: Int = 1) -> (count: Int, total: Int) {
     /*
      A countdown function with a labelled from start and a by step that defaults to 1.
      It visits start, start minus step, and so on, down to 1,
      and returns two values together:
         how many numbers it visited and their sum. If the start or the step is below 1, it returns 0 for both.
      */
-    
-    // 
+    guard start > 0 && step > 0 else { return (count: 0, total: 0)}
+    var total: Int = 0
+    var count: Int = 0
+    for i in stride(from: start, to: 0, by: -step) {
+        total += i
+        count += 1
+    }
+    return (count: count, total: total)
 }
 
-func addBonus() {
+func addBonus(_ currentBonus: inout Double, by amt: Double) -> Double {
     /*
      A bonus function that adds points to a score you pass in, so the caller's own variable changes.
      The caller's score must never go above 100, and points that are 0 or negative change nothing.
      */
+    guard currentBonus + amt <= 100 && amt > 0 else { return currentBonus }
+    currentBonus += amt; return currentBonus
 }
