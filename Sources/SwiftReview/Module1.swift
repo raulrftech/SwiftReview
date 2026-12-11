@@ -96,7 +96,7 @@ func runModule1() {
     // THe body is again a single return line using ??
     // Explain in own words
     func task4(opt: Int?) -> Int {
-        return (opt ?? 5) * 2
+        return (opt ?? 5)
         // if the opt var is nill it falls back to a value of 5 then gets multiplied by 2 to return the intended value for a nil input
         // otherwise it returns opt * 2
     }
