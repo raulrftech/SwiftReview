@@ -14,8 +14,9 @@
 @main
 struct SwiftReview {
     static func main() {
-        runModule1()
-        runModule2()
+        //runModule1()
+        //runModule2()
+        runModule3("Module 3 Practices")
         
         // Honestly forgot the syntax for the for loops
             // ... is an inclusive range so btoh ends count. low...high covers every whole number from low up to and including high

@@ -158,6 +158,8 @@ func countdown(from start: Int, by step: Int = 1) -> (count: Int, total: Int) {
     guard start > 0 && step > 0 else { return (count: 0, total: 0)}
     var total: Int = 0
     var count: Int = 0
+    // to: never includes the end value (O in this case) while through: inlcudes it if the sequence lands exactly on it
+    // With through: the sequence aslo stops once the next value would go below 1 so it never visits 0 or negatives
     for i in stride(from: start, to: 0, by: -step) {
         total += i
         count += 1
