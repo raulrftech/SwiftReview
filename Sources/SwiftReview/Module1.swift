@@ -7,13 +7,13 @@
 
 
 func runModule1() {
-    print(task4(opt: Optional(Int.max)))
+    //print(task4(opt: Optional(Int.max)))
     
     
     // Rep 1 of 5, Predicting Crash or No Crash
     let names: [String] = ["Ana", "Ben"]
     let first = names.first
-    print(first!.count)
+    //print(first!.count)
     
     // Rep 2 of 5
     var stack: [Int] = []
