@@ -32,7 +32,7 @@ func runModule3(_ message: String) {
     let shopA = ["apple": 3, "pear": 2, "plum": 5]
     let shopB = ["pear": 4, "kiwi": 1, "plum": 0]
     let empty: [String: Int] = [:]
-    print(combineStock(shopA, shopB)); print(combineStock(shopA, empty)); print(combineStock(empty, empty))
+    //print(combineStock(shopA, shopB)); print(combineStock(shopA, empty)); print(combineStock(empty, empty))
     
     // Module 3: Collections (Array, Set, Dictionary)
     
@@ -410,7 +410,7 @@ func runModule3(_ message: String) {
         // Dictionary(uniqueKeysWithValues:)
             // builds a dictionary from a sequence of (key, value) pairs
             // zip(a, b) produces exactly those apirs, taking the elements at the same position and stopping at the shoerter array
-            let letters = ["x", "y"]
+            let letterss = ["x", "y"]
             let scores = [10, 20]
             let table = Dictionary(uniqueKeysWithValues: zip(letters, scores)) // ["x": 10, "y": 20]
                 // if two pairs share a key, it crashes with a "Duplicate values for key" error
@@ -421,15 +421,35 @@ func runModule3(_ message: String) {
             let dK = ["b": 2, "a": 1, "c": 3]
             dK.keys.sorted(by: >) // ["c", "b", "a"], an array
             dK.values.max() // Optional(3)
-            Array(d.keys) // an array, in arbitrary order
+            Array(dK.keys) // an array, in arbitrary order
         // Functions for Batch 1
             // A. Each key is a word length and each value lists the words of that length in their original order
-    let words = ["swift", "is", "fun", "go", "code"]
+    let wordss = ["swift", "is", "fun", "go", "code"]
     let noWords: [String] = []
     func groupByLength(_ words: [String]) -> [Int: [String]] {
-        
+        // wordss gives 5 -> [swift], 2 -> [is, go] and noWords gives an empty dictionary
+        return Dictionary(grouping: words, by : { $0.count })
     }
-    
+    //print(groupByLength(wordss))
+    // B. Match each name to the age at the same position. Extra elements in the longer array are ignored and you can assume the names are unique
+    let names = ["ana", "luis", "mia"]
+    let ages = [30, 25, 41]
+    let fewAges = [30]
+    func pairUp(_ names: [String], _ ages: [Int]) -> [String: Int] {
+        // pairUp(names, ages) gives ana 30, luis 25 and mia 41. pairUp(names, fewAges) gives just ana 30.
+        return Dictionary(uniqueKeysWithValues: zip(names, ages))
+    }
+    //print(pairUp(names, ages))
+    // C. items is the keys in alphabetical order and total is the sum of the values
+    let stocks = ["pear": 2, "apple": 3, "plum": 5]
+    let noStock: [String: Int] = [:]
+    func summary(_ stock: [String: Int]) -> (items: [String], total: Int) {
+        // stock gives (items: ["apple", "pear", "plum"], total: 10). noStock gives (items: [], total: 0)
+        var itemsArr: [String] = Array(stock.keys.sorted(by: <))
+        var totalVar: Int = Array(stock.values).reduce(0) { $0 + $1 }
+        return (items: itemsArr, total: totalVar)
+    }
+    print(summary(stocks))
     
     
     
@@ -442,6 +462,6 @@ func runModule3(_ message: String) {
         
         
         
-        return rDict
+        return [String: Int]()
     }
 }
