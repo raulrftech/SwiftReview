@@ -29,10 +29,7 @@ func runModule3(_ message: String) {
     let c: [Int] = []
     let dD = [7, 7]
     //print(firstRepeat(aA)); print(firstRepeat(bB)); print(firstRepeat(c)); print(firstRepeat(dD))
-    let shopA = ["apple": 3, "pear": 2, "plum": 5]
-    let shopB = ["pear": 4, "kiwi": 1, "plum": 0]
-    let empty: [String: Int] = [:]
-    //print(combineStock(shopA, shopB)); print(combineStock(shopA, empty)); print(combineStock(empty, empty))
+    //print(firstRepeat(aA)); print(firstRepeat(bB)); print(firstRepeat(c)); print(firstRepeat(dD))
     
     // Module 3: Collections (Array, Set, Dictionary)
     
@@ -165,15 +162,19 @@ func runModule3(_ message: String) {
         for s in arr { dict[s, default: 0] += 1 } // if the word hasnt been in the dictionary yet it sets it with a default value of 0 and adds 1 to it
         return dict
     }
-    func topWords(_ dict: [String: Int], limit: Int) {
+    let counts3 = ["swift": 4, "java": 4, "go": 2, "rust": 1, "c": 2]
+    let noCounts: [String: Int] = [:]
+    func topWords(_ dict: [String: Int], limit: Int) -> [String] {
         // takes the counts dictionary with no label and a second arg labelled limit
         // Returns up to that many words, most frequent first with ties broken alphabetically
         // Limit below 1 returns an empty array
-        
-        // base case would be if limit is less than 1 it returns an empty array
-        // im not too sure if i remember correctly but I think there is a method on a dictionary where you can get the first amount of keys are per se, like a subArray per s
-        // that would be used after its sorted based on the value of the values
+        guard limit >= 1 else { return [] }
+        return dict.sorted { a, b in
+            if a.value > b.value { return true } else if a.value == b.value { return a.key < b.key } else { return false }
+        }.map { $0.key }.prefix(limit).map { $0}
     }
+    //print(topWords(counts3, limit: 3))
+    
     
     
     
@@ -445,12 +446,159 @@ func runModule3(_ message: String) {
     let noStock: [String: Int] = [:]
     func summary(_ stock: [String: Int]) -> (items: [String], total: Int) {
         // stock gives (items: ["apple", "pear", "plum"], total: 10). noStock gives (items: [], total: 0)
-        var itemsArr: [String] = Array(stock.keys.sorted(by: <))
-        var totalVar: Int = Array(stock.values).reduce(0) { $0 + $1 }
-        return (items: itemsArr, total: totalVar)
+        //var itemsArr: [String] = Array(stock.keys.sorted(by: <))
+        //var totalVar: Int = Array(stock.values).reduce(0) { $0 + $1 }
+        return (items: stock.keys.sorted(by: <), total: stock.values.reduce(0, +))
     }
-    print(summary(stocks))
+    //print(summary(stocks))
     
+    // Batch 2 : Changing a Dictionary
+    // All of these change the dictionary itself so the dictionary must be a var
+    // As in Module 2, a function that changes the caller's dictionary takes it as inout and the caller passes it with &
+    // updateValue(_:forKey:)
+        // sets the value for a key and returns the old value as an optional
+        // The result is nil if the key was new. You may ignore the returned value
+    var colors = ["sky": "blue", "grass": "green"]
+    let before = colors.updateValue("gray", forKey: "sky")   // Optional("blue")
+    let added = colors.updateValue("red", forKey: "rose")    // nil, the key was new
+    // removeValue(forKey:)
+        // removes the key and returns the value it held as an optional or nil if the key was not there
+    let gone2 = colors.removeValue(forKey: "grass")     // Optional("green")
+    let missing = colors.removeValue(forKey: "cloud")  // nil
+    // merging(_:uniquingKeysWith:)
+        // returns a new dictionary built from the two
+        // Keys that appear in only one dictionary are copied over untouched
+        // For a key that appears in both, the closure runs with (value from the first, value from the second) and returns the new value to keep
+    let base = ["a": 1, "b": 2]
+    let extra = ["b": 10, "c": 3]
+    let added2 = base.merging(extra, uniquingKeysWith: { old, new in old + new }) // ["a": 1, "b": 12, "c": 3], and base is unchanged
+        // The closure { $0 } keeps the first value, { $1 } keeps the second and { max($0, $1) } keeps the larger
+    // merge(_:uniniquingKeysWith:)
+        // works the same way but changes the dictionary it is called on which must be a var and returns nothing
+    var scores2 = ["a": 1, "b": 2]
+    scores2.merge(["b": 10, "c": 3], uniquingKeysWith: { old, new in new }) // scores is now ["a": 1, "b": 10, "c": 3]
+    // Functions for Batch 2
+    // D. Set the item's count to amount and return the previous count or nil if the item was new
+    var shelf = ["apple": 3, "pear": 2]
+    func setCount(_ stock: inout [String: Int], item: String, to amount: Int) -> Int? {
+        // setCount(&shelf, item: "apple", to: 7) returns Optional(3).
+        // Then setCount(&shelf, item: "kiwi", to: 1) returns nil.
+        // After both calls, shelf holds apple 7, pear 2 and kiwi 1.
+        return stock.updateValue(amount, forKey: item)
+    }
+    //print(setCount(&shelf, item: "pear", to: 27), setCount(&shelf, item: "apple", to: 40), setCount(&shelf, item: "new", to: 12))
+    // E. Remove the item completely and return how many there were or 0 if the item wasnt there
+    var bin = ["apple": 3, "pear": 2]
+    func takeAll(_ stock: inout [String: Int], item: String) -> Int {
+        return stock.removeValue(forKey: item) ?? 0
+    }
+    //print(takeAll(&bin, item: "notThere"))
+    // F. Combine two dictionaries into a new one. If an item is in both, keep the larger count
+    let mon = ["apple": 3, "pear": 2]
+    let tue = ["pear": 5, "kiwi": 1]
+    let none2: [String: Int] = [:]
+    func bestOf(_ a: [String: Int], _ b: [String: Int]) -> [String: Int] {
+        return a.merging(b, uniquingKeysWith: { max($0, $1) })
+    }
+    //print(bestOf(mon, tue))
+    // G. Change base in place. For an item in both, the count from extra replaces the one in bae and items only in extra are added
+    var menu = ["tea": 3, "milk": 2]
+    let update = ["milk": 4, "cocoa": 5]
+    func overwriteWith(_ base: inout [String: Int], _ extra: [String: Int]) {
+        // if both contain a particular key; keep the one from extra
+        // if base doesnt have an item that extra does, add the item from extra
+        base.merge(extra, uniquingKeysWith: { old, new in new }); print(base)
+    }
+    //overwriteWith(&menu, update)
+    
+    // Batch 3 : Transforming a Dictionary
+    // mapValues {}
+        // runs the closure on each value, keeps every key, and returns a dictionary
+        // The closure sees only the value and the new values can have a different type
+        // It can also use variables from outside such as a parameter of the function
+    let prices = ["tea": 3, "milk": 2]
+    let doubled = prices.mapValues { $0 * 2 }    // ["tea": 6, "milk": 4]
+    let tags = prices.mapValues { "$\($0)" }     // ["tea": "$3", "milk": "$2"], type [String: String]
+    // compactMapValues{} does the same but an entry whose closure result is nil is dropped
+    // The result type is the non-optional type
+    let groups: [String: [Int]] = ["a": [1, 2], "b": []]
+    let tops = groups.compactMapValues { $0.max() }   // ["a": 2]
+    // max(0 of an empty array is nil so "b" disappears
+    // filter{} keeps the entries where the closure returns true and it returns a dictionary, not an array
+    // In the closure, $0 is the whole entry so you write $0.key and $0.value
+    let menu2 = ["tea": 3, "milk": 2, "cake": 6]
+    let cheap = menu.filter { $0.value < 4 }             // ["tea": 3, "milk": 2]
+    let tNames = menu.filter { $0.key.hasPrefix("t") }   // ["tea": 3]
+    // hasPrefix is a String method that checks how a string begins
+    // Because filter returns a dictionary, everything from batch 1, such as keys, values, and count work on its result
+    // Functions for Batch 3
+    // H. Every price becomes price * (100 - percent) / 100, using integer math
+    let menuPrices = ["tea": 200, "milk": 100]
+    func applyDiscount(_ prices: [String: Int], percent: Int) -> [String: Int] {
+        // since there is nothing said about the quality aout an input prices dict, compactMap would be the correct thing to use
+        return prices.mapValues { $0 * ( 100 - percent) / 100 }
+    }
+    //print(applyDiscount(menuPrices, percent: 13))
+    // I. Keep only the entries whose text is a hwole number, and convert each ekpt value to an Int
+    let rawAges = ["ana": "30", "luis":"x", "mia":"41", "tom":""]
+    func validAges(_ raw: [String: String]) -> [String: Int] {
+        // compactMap again since cnversions will hand back nil if its unable to convert
+        return raw.compactMapValues { Int($0)}
+        
+    }
+    //print(validAges(rawAges))
+    // J. Return the names of the items whos ecount is below limit, in alphabetical order
+    let counts2 = ["apple": 3, "pear": 0, "plum": 5, "fig": 1]
+    func lowStock(_ stock: [String: Int], below limit: Int) -> [String] {
+        return stock.filter { $0.value < limit }.keys.sorted(by: <)
+        
+    }
+    //print(lowStock(counts2, below: 4))
+    
+    // Batch 4: Ordering and Searching a Dictionary
+    // sorted{} on a dictionary returns an array of entries, not a dictionary because a dictionary has no order
+    // Each entry is a (key:, value:) tuple
+    // The closure gets two entries and returns true if the first should come before the second
+    let laps = ["ana": 62, "bo": 58, "cy": 71]
+    let slowest = laps.sorted { $0.value > $1.value }
+    // [(key: "cy", value: 71), (key: "ana", value: 62), (key: "bo", value: 58)]
+    //slowest[0].key                 // "cy"
+    //slowest.map { $0.key }         // ["cy", "ana", "bo"]
+    // THe closure can only order entries it can tell apart
+    // If two entries have equal values, the sorted result does not promie which comes first
+    // A task with ties must compare something else too
+    // map{} on a dictionary returns an array, unlike mapValues, which returns a dictionary
+    // For example, laps.map{$0.key} is an array of the keys in arbitrary order and laps.map{$0.value * 2} is an array of doubled values
+    // min{} and max{} take the same closure as sorted: "does the first come before the seocnd?"
+        // They return an optional entry which is nil for an empty dictionary
+    laps.min { $0.value < $1.value }        // Optional((key: "bo", value: 58))
+    laps.min { $0.value < $1.value }?.key   // Optional("bo")
+    // max takes the same closure, only the name changes and the closure keeps its direction
+    //contains(where:) returns true if any entry passes the test
+    // allSatisfy{} returns true only if every entry passes
+    // first(where:) returns the first entry that passes as an optional, on a dictionary "first" is arbitrary
+    laps.contains(where: { $0.value > 70 })   // true
+    laps.allSatisfy { $0.value > 60 }         // false
+    // Functions for Batch 4
+    // K. Return the name of an item with the highest count or nil if there are no items. Assume no ties
+    func mostStocked(_ stock: [String: Int]) -> String? {
+        return stock.max { $0.value < $1.value }?.key
+    }
+    //print(mostStocked(stocks), mostStocked(noStock))
+    // L. Return the item names ordered from lowest price to the highest. Assume no two prices are equal
+    let shopPrices = ["tea": 3, "milk": 2, "cake": 6]
+    let noPrices: [String: Int] = [:]
+    func cheapestFirst(_ prices: [String: Int]) -> [String] {
+        return prices.sorted { $0.value < $1.value }.map { $0.key }
+    }
+    //print(cheapestFirst(shopPrices), cheapestFirst(noPrices))
+    // M. Return true if any item has a count of 0
+    let sold = ["apple": 3, "pear": 0]
+    func hasSoldOut(_ stock: [String: Int]) -> Bool {
+        // any item, contains(where: { $0.value == 0
+        return stock.contains(where: { $0.value == 0 })
+    }
+    //print(hasSoldOut(sold))
     
     
     // Exercise for Tour Part 5
@@ -458,10 +606,47 @@ func runModule3(_ message: String) {
         // If an item is in both, add the two counts
         // Then keep only the items whose combined count is at least 3
         // Use the dictionary methods from notes with no for loop
+    let shopA = ["apple": 3, "pear": 2, "plum": 5]
+    let shopB = ["pear": 4, "kiwi": 1, "plum": 0]
+    let empty: [String: Int] = [:]
     func combineStock(_ a: [String: Int], _ b: [String: Int]) -> [String: Int] {
-        
-        
-        
-        return [String: Int]()
+        return a.merging(b, uniquingKeysWith: { old, new in old + new}).filter { $0.value >= 3}
     }
+    //print(combineStock(shopA, shopB), combineStock(shopA, empty), combineStock(empty, empty))
+    
+    
+    
+    // Quiz Log Tool
+    // The data is a log of quiz attempts. Each entry is a student's name and a score and a student can appear more than once
+    let log: [(name: String, score: Int)] = [("ana", 80), ("luis", 55), ("ana", 90), ("mia", 70), ("luis", 65), ("tom", 90)]
+    let emptyLog: [(name: String, score: Int)] = []
+    // You may reuse any function you've already written, including topWords.
+
+    //roster returns each student's name once, in alphabetical order.
+    func roster(_ log: [(name: String, score: Int)]) -> [String] {
+        
+    }
+    // log gives ["ana", "luis", "mia", "tom"], and emptyLog gives [].
+    
+    // bestScores returns each student's highest score.
+    func bestScores(_ log: [(name: String, score: Int)]) -> [String: Int] {
+        
+    }
+    // log gives ana 90, luis 65, mia 70 and tom 90.
+    
+    // passing returns the names of the students whose best score is at least mark.
+    func passing(_ log: [(name: String, score: Int)], mark: Int) -> Set<String> {
+        
+    }
+    // mark: 70 gives ana, mia and tom, and mark: 100 gives an empty set.
+    
+    // ranking returns the top top students by best score, highest first, with ties in alphabetical order. A top below 1 gives [].
+    func ranking(_ log: [(name: String, score: Int)], top: Int) -> [String] {
+        
+    }
+    // top: 3 gives ["ana", "tom", "mia"].
+    
+    // average returns the average of every score in the log as a Double, or nil for an empty log.
+    func average(_ log: [(name: String, score: Int)]) -> Double?
+   // log gives Optional(75.0), and emptyLog gives nil.
 }
