@@ -619,34 +619,47 @@ func runModule3(_ message: String) {
     // Quiz Log Tool
     // The data is a log of quiz attempts. Each entry is a student's name and a score and a student can appear more than once
     let log: [(name: String, score: Int)] = [("ana", 80), ("luis", 55), ("ana", 90), ("mia", 70), ("luis", 65), ("tom", 90)]
-    let emptyLog: [(name: String, score: Int)] = []
+    let emptyLog: [(name: String, score: Int)] = [];
     // You may reuse any function you've already written, including topWords.
 
     //roster returns each student's name once, in alphabetical order.
     func roster(_ log: [(name: String, score: Int)]) -> [String] {
-        
+        return Set(log.map { $0.name }).sorted(by: <).map { $0 }
     }
     // log gives ["ana", "luis", "mia", "tom"], and emptyLog gives [].
+    //print(roster(log))
     
     // bestScores returns each student's highest score.
     func bestScores(_ log: [(name: String, score: Int)]) -> [String: Int] {
-        
+        return Dictionary(log, uniquingKeysWith: { max($0, $1) })
     }
     // log gives ana 90, luis 65, mia 70 and tom 90.
+    //print(bestScores(log))
     
     // passing returns the names of the students whose best score is at least mark.
     func passing(_ log: [(name: String, score: Int)], mark: Int) -> Set<String> {
-        
+        return Set(log.filter { $0.score >= mark }.map { $0.name })
     }
     // mark: 70 gives ana, mia and tom, and mark: 100 gives an empty set.
+    //print(passing(log, mark: 70))
     
     // ranking returns the top top students by best score, highest first, with ties in alphabetical order. A top below 1 gives [].
     func ranking(_ log: [(name: String, score: Int)], top: Int) -> [String] {
+        guard top > 0 else { return [] }
         
+        return bestScores(log).sorted { a, b in
+            if a.value > b.value { return true } else if a.value == b.value { return a.key < b.key } else { return false }
+        }.map { $0.key }.prefix(top).map { $0}
     }
     // top: 3 gives ["ana", "tom", "mia"].
+    //print(ranking(log, top: 3))
     
     // average returns the average of every score in the log as a Double, or nil for an empty log.
-    func average(_ log: [(name: String, score: Int)]) -> Double?
+    func average(_ log: [(name: String, score: Int)]) -> Double? {
+        guard log.count > 0 else { return nil }
+        return log.reduce(0.0) { $0 + Double($1.score) } / Double(log.count)
+    }
    // log gives Optional(75.0), and emptyLog gives nil.
+    //print(average(log))
+    print(ranking(log, top: 1), ranking(log, top: 0))
 }
