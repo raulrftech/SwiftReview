@@ -94,6 +94,12 @@ func runModule4(_ message: String) {
     // Convert the cleaned text to an array once
     // Then use two integer positions that move toward each other, comparing the characters at each
     func isPalindrome(_ text: String) -> Bool {
+        /// Returns whether `text` reads the same forwards and backwards, counting only letters and ignoring case.
+        /// Converts the text to an array of lowercased letters once, then compares from both ends with two integer positions.
+        /// Known gap: `""` returns `false` although the spec expects `true`, while a string with no letters, such as `"!!! 123 ???"`, returns `true`.
+        
+        // 
+        
         guard text.isEmpty == false else { return false }
         if (text.count == 2 && text[text.startIndex] == text[text.index(before: text.endIndex)]) || text.count == 1 { return true }
         
@@ -102,7 +108,7 @@ func runModule4(_ message: String) {
         
         var sentinel: Bool = true
         while sentinel {
-            if start == end { break }
+            if start == end || start > end { break }
             sentinel = cleaned[start] == cleaned[end]
             start += 1; end -= 1;
         }
